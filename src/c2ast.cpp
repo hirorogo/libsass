@@ -32,18 +32,28 @@ namespace Sass {
       } break;
       case SASS_LIST: {
         List* l = SASS_MEMORY_NEW(List, pstate, sass_list_get_length(v), sass_list_get_separator(v));
-        for (size_t i = 0, L = sass_list_get_length(v); i < L; ++i) {
-          l->append(c2ast(sass_list_get_value(v, i), traces, pstate));
+        try {
+          for (size_t i = 0, L = sass_list_get_length(v); i < L; ++i) {
+            l->append(c2ast(sass_list_get_value(v, i), traces, pstate));
+          }
+          l->is_bracketed(sass_list_get_is_bracketed(v));
+        } catch (...) {
+          delete l;
+          throw;
         }
-        l->is_bracketed(sass_list_get_is_bracketed(v));
         e = l;
       } break;
       case SASS_MAP: {
         Map* m = SASS_MEMORY_NEW(Map, pstate);
-        for (size_t i = 0, L = sass_map_get_length(v); i < L; ++i) {
-          *m << std::make_pair(
-            c2ast(sass_map_get_key(v, i), traces, pstate),
-            c2ast(sass_map_get_value(v, i), traces, pstate));
+        try {
+          for (size_t i = 0, L = sass_map_get_length(v); i < L; ++i) {
+            *m << std::make_pair(
+              c2ast(sass_map_get_key(v, i), traces, pstate),
+              c2ast(sass_map_get_value(v, i), traces, pstate));
+          }
+        } catch (...) {
+          delete m;
+          throw;
         }
         e = m;
       } break;
